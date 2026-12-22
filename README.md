@@ -2,14 +2,16 @@
 
 在 Cubee 浏览器端和 App 中为一款设备编写控制台。用同一个 `mount(root, sdk)` 入口读取设备状态、响应用户操作、跟踪回执，并在离开时释放资源。
 
-[快速体验](#快速体验) · [编写台灯详情](#编写台灯详情) · [生成产品包](#生成产品包) · [API](#api) · [排查问题](#排查问题)
+[快速体验](#快速体验) · [官方 React 产品的类型入口](#官方-react-产品的类型入口) · [编写台灯详情](#编写台灯详情) · [生成产品包](#生成产品包) · [API](#api) · [排查问题](#排查问题)
 
 ## 快速体验
+
+仓库名为 `cubee-console-sdk`。安装和导入时使用完整包名 [`@cubee-slide/cubee-console-sdk`](https://www.npmjs.com/package/@cubee-slide/cubee-console-sdk)。
 
 需要支持 ES 模块的开发环境。下面的本地示例使用 Node.js 22 或更新版本，无需连接设备、登录账号或填写密钥。
 
 ```sh
-npm install @cubee-slide/cubee-console-sdk
+npm install @cubee-slide/cubee-console-sdk@1.1.0
 node node_modules/@cubee-slide/cubee-console-sdk/examples/preview.mjs
 ```
 
@@ -43,7 +45,7 @@ export function deviceTitle({ device }: DetailProps) {
 }
 ```
 
-`/react` 只提供声明文件。官方构建工具会保留该模块的运行时引用，由宿主按产品注入组件和方法。普通浏览器、Node.js 或独立 React 工程不能直接从该子路径加载组件。第三方控制台继续使用包根入口的 `mount(root, sdk)` 契约，设置页组件由 `@cubee-slide/cubee-ui/react` 提供。
+`/react` 只提供声明文件。官方构建工具会保留该模块的运行时引用，由宿主按产品注入组件和方法。普通浏览器、Node.js 或独立 React 工程不能直接从该子路径加载组件。第三方控制台从包根入口导入 `Mount` 类型，在 `detail.js` 中导出自己的 `mount(root, sdk)`。在 React 工程中自行绘制设置页时，使用 `@cubee-slide/cubee-ui/react` 并引入 `@cubee-slide/cubee-ui/styles.css`。
 
 ## 编写台灯详情
 
@@ -200,6 +202,6 @@ npx esbuild detail.ts --bundle --format=esm --platform=browser --target=es2020 -
 
 ## 版本兼容
 
-本包为 ESM，附带 TypeScript 声明。`1.0.1` 保留 `1.0.0` 的运行时接口，补充安装入口、文档和示例。npm 版本、清单中的 `sdk: 1`、产品包版本是三个独立概念。原有控制台不需要为了安装开发工具修改产品版本或清单。
+`1.1.0` 新增官方 React 产品的类型入口，沿用 `1.0.1` 的根入口与运行时接口。已有控制台可继续使用 `mount(root, sdk)`。`sdk.version` 和清单中的 `sdk` 仍为数字 `1`，产品包版本由产品开发者单独管理。
 
 更多示例见 [控制台开发入门](https://develop.cubee.chat/docs/console-quick-start) 和 [发布与审核](https://develop.cubee.chat/docs/console-release)。
