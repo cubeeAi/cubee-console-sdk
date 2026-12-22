@@ -1,6 +1,6 @@
 {
   "name": "@cubee-slide/cubee-console-sdk",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Cubee 产品控制台模块及受限宿主接口",
   "type": "module",
   "license": "UNLICENSED",
@@ -8,19 +8,54 @@
     "type": "git",
     "url": "git+https://github.com/cubeeAi/cubee-console-sdk.git"
   },
-  "homepage": "https://develop.cubee.chat/docs/console-sdk-v1",
+  "homepage": "https://github.com/cubeeAi/cubee-console-sdk#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": false,
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./react": { "types": "./react.d.ts" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
   },
-  "files": ["dist/index.js", "dist/index.d.ts", "react.d.ts", "examples", "README.md"],
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/react.js",
+    "dist/react.d.ts",
+    "dist/testing.js",
+    "dist/testing.d.ts",
+    "examples",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc",
     "prepack": "npm run build",
     "test": "npm run build && node --test test/*.test.mjs"
   },
-  "devDependencies": { "typescript": "5.9.3" }
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "react": "18.3.1",
+    "@types/react": "18.3.12",
+    "react-dom": "18.3.1"
+  }
 }
