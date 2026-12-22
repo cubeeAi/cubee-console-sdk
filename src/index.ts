@@ -8,7 +8,19 @@ export interface Permissions {
 export interface Capabilities { required: string[]; optional: string[] }
 export interface Capability { supported: boolean; authorized: boolean; available: boolean; reason?: string }
 export interface Snapshot { online: boolean; telemetry: Record<string, unknown> }
-export interface DeviceInfo { deviceId: string; name: string; online: boolean; [key: string]: unknown }
+/** 设备身份来自当前会话。版本摘要仅在获准读取 versionInfo 时提供。 */
+export interface DeviceInfo {
+  deviceId: string;
+  name: string;
+  online: boolean;
+  model?: string | null;
+  productKey?: string;
+  productIcon?: string | null;
+  lastSeen?: string | null;
+  versionSummary?: string;
+  hasUpdate?: boolean;
+  [key: string]: unknown;
+}
 export interface CommandProgress {
   reqId: string;
   status: "submitted" | "accepted" | "syncing" | "confirmed" | "unknown" | "failed";
@@ -18,6 +30,24 @@ export type Lifecycle = "pause" | "resume" | "revoked" | "leave";
 export type Unsubscribe = () => void;
 export type Listener<T> = (value: T) => void;
 export type Mount = (root: HTMLElement, sdk: ConsoleSdk) => Unsubscribe;
+/** 每个页面复用详情的同步挂载与清理契约。settings 和 deviceInfo 对应现有系统入口。 */
+export type ProductPages = Readonly<Record<string, Mount>>;
+
+/** 路由只解析当前制品显式注册的自有页面，不接受 URL、路径或原型链上的方法。 */
+export function productPage(pages: unknown, id: string): Mount | undefined {
+  if (!pages || typeof pages !== "object" || Array.isArray(pages) ||
+      !/^[a-zA-Z0-9_-]+$/.test(id) || Object.prototype.hasOwnProperty.call(Object.prototype, id)) return;
+  const page = Object.getOwnPropertyDescriptor(pages, id)?.value;
+  return typeof page === "function" ? page : undefined;
+}
+
+/** 产品可在入口直接导出 pages，使用此函数时注册错误会定位到具体页面。 */
+export function definePages<const T extends ProductPages>(pages: T): T {
+  for (const id of Object.keys(pages)) {
+    if (!productPage(pages, id)) throw new TypeError("无效的产品页面 " + id);
+  }
+  return pages;
+}
 export type Operation = "writeProperty" | "invokeService";
 export interface MediaState { status: string; error?: string; [key: string]: unknown }
 type Options = Record<string, unknown>;
@@ -294,7 +324,12 @@ export function createConsoleHost(host: Host, declared: Permissions, requested: 
   const sdk: ConsoleSdk = {
     version: 2,
     device: {
-      getInfo() { check(); return {...structuredClone(host.deviceInfo), deviceId: host.deviceId, name: host.name, online: current.online}; },
+      getInfo() {
+        check();
+        const info = structuredClone(host.deviceInfo ?? {});
+        if (!read.has("versionInfo")) delete info.versionSummary;
+        return {...info, deviceId: host.deviceId, name: host.name, online: current.online};
+      },
       getProperties: properties,
       getProperty<T>(id: string) {
         check();

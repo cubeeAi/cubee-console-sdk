@@ -5,7 +5,7 @@ export type Scenario = typeof scenarios[number];
 
 /** 纯内存模拟器，无网络和原生依赖。设备、权限和媒体数据来自本次测试。 */
 export function createMockHost(options: {
-  name?: string; deviceId?: string; permissions: Permissions; capabilities?: Capabilities;
+  name?: string; deviceId?: string; deviceInfo?: Host["deviceInfo"]; permissions: Permissions; capabilities?: Capabilities;
   telemetry?: Snapshot["telemetry"]; scenario?: Scenario; close?: () => void;
   reportError?: () => void; system?: Host["system"]; delay?: number;
 }) {
@@ -13,7 +13,7 @@ export function createMockHost(options: {
   const online = scenario !== "offline";
   const telemetry = scenario === "missing" ? {} : structuredClone(options.telemetry ?? {});
   const grants = Object.fromEntries([...capabilities.required, ...capabilities.optional].map(id =>
-    [id, {supported: true, authorized: true, available: online}]));
+    [id, {supported: true, authorized: true, available: online || id === "system.navigate" || id === "system.openSettings"}]));
   let serial = 0;
   let closed = false;
   const sleep = () => new Promise<void>(resolve => setTimeout(resolve, options.delay ?? 80));
@@ -36,7 +36,7 @@ export function createMockHost(options: {
     };
   }
   const host = createConsoleHost({
-    deviceId: options.deviceId ?? "preview", name: options.name ?? "模拟设备",
+    deviceId: options.deviceId ?? "preview", name: options.name ?? "模拟设备", deviceInfo: options.deviceInfo,
     permissions: scenario === "readonly" ? {...permissions, write: [], services: []} : permissions,
     capabilities: grants, snapshot: {online, telemetry},
     close: options.close ?? (() => host.dispose()), reportError: options.reportError ?? (() => {}),

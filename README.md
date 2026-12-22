@@ -3,7 +3,7 @@
 设备详情统一导出同步的 `mount(root, sdk)`，返回清理函数。产品 ZIP 使用 `format: 2` 与 `sdk: 2`。根入口无 React 依赖，模拟设备从独立测试入口创建。
 
 ```sh
-npm install -D @cubee-slide/cubee-console-sdk@2.0.0
+npm install -D @cubee-slide/cubee-console-sdk@2.1.0
 node node_modules/@cubee-slide/cubee-console-sdk/examples/preview.mjs
 ```
 
@@ -45,3 +45,33 @@ export const mount: Mount = (root, sdk) => {
 - `sdk.system` 操作需要同名能力，例如 system.scan。request 仅传宿主登记的能力标识，不能传任意路径。onBack 从最近一次注册的处理器开始，onLifecycle 通知 pause、resume、leave 和 revoked。关闭期间禁止新操作。
 - React 工程将 SDK 和 React 安装为运行依赖，在 `@cubee-slide/cubee-console-sdk/react` 导入 `CubeeProvider`，以 `<CubeeProvider sdk={sdk}><App /></CubeeProvider>` 挂载，卸载时调用 React 根的 unmount。useConsoleSdk、useDevice、useProperty、useService、useDeviceEvent、useLiveMedia 和 usePlayback 只读取当前上下文。useProperty 的 value 来自设备上报，target 表示在途目标，失败请读取 error。
 - 测试使用 `@cubee-slide/cubee-console-sdk/testing` 的 createMockHost，支持 online、offline、readonly、missing、failed、timeout、ack-first、telemetry-first。模拟音视频仅演示状态，不代表真实设备验收。
+
+## 随产品 ZIP 发布页面
+
+从 2.1.0 起，产品入口可以同时导出 `mount` 和 `pages`。使用 2.1.0 及以上产品工具构建。运行时导入 SDK 时将其安装在 dependencies 中。宿主只加载当前设备获准执行的制品，旧宿主仍使用详情和通用信息页。
+
+```ts
+import {definePages, type Mount} from "@cubee-slide/cubee-console-sdk"
+
+const info: Mount = (root, sdk) => {
+  const back = document.createElement("button")
+  back.textContent = "返回"
+  back.onclick = () => sdk.close()
+  const content = document.createElement("p")
+  const render = () => {
+    const {name, online} = sdk.device.getInfo()
+    const level = sdk.device.getProperty<number>("brightness")
+    content.textContent = [name, online ? "在线" : "离线",
+      level == null ? "尚未同步" : level + "%"].join(" · ")
+  }
+  root.append(back, content)
+  render()
+  const off = sdk.device.onPropertyChange(render)
+  return () => { off(); back.remove(); content.remove() }
+}
+export const pages = definePages({deviceInfo: info})
+```
+
+`deviceInfo` 与 `settings` 复用现有设备信息、设置入口。其他页面用字母、数字、下划线或连字符命名，可从设置的 `productPage` 行进入，也可在获准 `system.navigate` 后调用 `sdk.system.navigate("product/effects")`。页面仅使用本次会话，`sdk.close()` 返回来源。版本页使用 `settings/info/version`，分享和删除确认使用 `sharing` 和 `settings/remove`，由宿主核验。
+
+`device.getInfo()` 提供当前身份、型号、在线状态等展示信息。版本摘要受 `versionInfo` 读权限约束。遥测用 `device.getProperties()` 获取，按产品声明与当前设备授权的交集裁剪。撤权、换绑和离开时同步释放页面资源。不要保留 SDK 实例跨设备使用。
