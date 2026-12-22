@@ -1,0 +1,26 @@
+{
+  "name": "@cubee-slide/cubee-console-sdk",
+  "version": "1.1.0",
+  "description": "Cubee 产品控制台模块及受限宿主接口",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cubeeAi/cubee-console-sdk.git"
+  },
+  "homepage": "https://develop.cubee.chat/docs/console-sdk-v1",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./react": { "types": "./react.d.ts" }
+  },
+  "files": ["dist/index.js", "dist/index.d.ts", "react.d.ts", "examples", "README.md"],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}
