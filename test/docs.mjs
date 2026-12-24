@@ -17,6 +17,13 @@ for (const entry of await readdir(dir, {recursive: true, withFileTypes: true})) 
   assert.doesNotMatch(text, /file:\/\/\/|[A-Z]:[\\/]+Users[\\/]|\/home\/runner\/work\/|localhost:\d+|127\.0\.0\.1:\d+|github_pat_|gh[pousr]_[\w]{28,}|BEGIN [A-Z ]*PRIVATE KEY/i, path);
   const name = relative(fileURLToPath(dir), path).replaceAll("\\", "/");
   files.add(name);
+  // 检查实际发布的 API 正文，防止重新生成后只剩类型签名或丢失方法示例。
+  if (name.startsWith("api/") && name.endsWith(".md") && name !== "api/index.md") {
+    for (const section of text.split(/^### (?=\w+\(\))/m)) {
+      const [description, example] = section.split(/^```tsx?$/m);
+      assert.ok(example && /[\u4e00-\u9fff]{4}/.test(description), name + " 缺少中文说明或示例 " + section.split("\n")[0]);
+    }
+  }
   if (name.endsWith(".html")) {
     for (const [, href] of text.matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       if (/^(https?:|data:|mailto:|#)/.test(href)) continue;

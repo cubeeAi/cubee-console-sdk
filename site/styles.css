@@ -100,6 +100,22 @@ body { min-width:0; }
   border-radius:34px; box-shadow:0 0 0 1px var(--cui-rule),0 20px 60px -18px rgb(19 76 82 / 22%),0 3px 12px rgb(19 76 82 / 6%);
 }
 .rp-doc .sdk-simulator { margin-block:28px 40px; }
+
+/* API 页的目录只列出方法，避免每个方法后重复出现参数、返回和继承来源。 */
+.rp-doc-layout__container:has(.rspress-doc h1[id^="接口-"]) .rp-toc-item[data-depth="2"] { display:none; }
+
+/* 窄屏按字段阅读类型和中文说明，保留表头供读屏软件识别。 */
+@media(max-width:680px) {
+  .rspress-doc:has(h1:is(#api-参考, [id^="模块-"], [id^="接口-"], [id^="函数-"], [id^="类型别名-"], [id^="类-"])) {
+    table, tbody, tr, td { display:block; min-width:0; width:100%; }
+    thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    tr + tr { border-top:1px solid var(--rp-c-divider-light); }
+    td { padding:4px 12px; border:0; white-space:normal; overflow-wrap:anywhere; }
+    td:first-child { padding-top:12px; font-weight:600; }
+    td:last-child { padding-bottom:12px; }
+    td code { white-space:normal; }
+  }
+}
 .sdk-loading { display:grid; place-items:center; min-height:397px; }
 .sdk-tools, .sdk-lamp { display:flex; justify-content:space-between; align-items:center; padding:6px 8px; }
 .sdk-tools { font:var(--cui-small); color:var(--cui-sub); }

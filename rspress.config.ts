@@ -77,6 +77,25 @@ export default defineConfig({
     setup(app) {
       // 只清理插件独占的生成目录，移除本地已下线的 API 页面。
       app.options.setValue("cleanOutputDir", true);
+      // 将名称、类型和中文含义放在同一行，避免参数和返回字段各占一个标题。
+      app.options.setValue("indexFormat", "table");
+      app.options.setValue("parametersFormat", "table");
+      app.options.setValue("interfacePropertiesFormat", "table");
+      app.options.setValue("classPropertiesFormat", "table");
+      app.options.setValue("typeDeclarationFormat", "table");
+      app.options.setValue("tableColumnSettings", {hideDefaults: true, hideModifiers: true});
+      app.options.setValue("sort", ["source-order"]);
+      app.options.setValue("excludeExternals", true);
+      // TypeDoc 会把返回对象中的内部变量名（如 state.status）误列为字段默认值。
+      app.converter.on("resolveReflection", (_, field) => {
+        if (field.parent?.name === "__type" && "defaultValue" in field) field.defaultValue = undefined;
+      });
+      // 参数表已逐行展开对象字段，父行只保留 object，避免重复整段类型声明。
+      app.renderer.on("endPage", page => {
+        if (page.contents) {
+          page.contents = page.contents.replace(/^(\| `\w+\??` \| )\\\{ .*? \\\}(?= \| )/gm, "$1`object`");
+        }
+      });
       app.options.setValue("lang", "zh");
       app.internationalization.setLocale("zh");
     },
