@@ -3,12 +3,12 @@
   "version": "2.1.0",
   "description": "Cubee 产品控制台模块及受限宿主接口",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cubeeAi/cubee-console-sdk.git"
   },
-  "homepage": "https://github.com/cubeeAi/cubee-console-sdk#readme",
+  "homepage": "https://cubeeai.github.io/cubee-console-sdk/",
   "publishConfig": {
     "access": "public"
   },
@@ -42,7 +42,10 @@
   "scripts": {
     "build": "tsc",
     "prepack": "npm run build",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "docs:dev": "npm run build && rspress dev",
+    "docs:build": "npm run build && tsc -p site && rspress build && node test/docs.mjs",
+    "docs:preview": "rspress preview"
   },
   "peerDependencies": {
     "react": "^18.3.1 || ^19.0.0"
@@ -52,10 +55,20 @@
       "optional": true
     }
   },
+  "overrides": {
+    "unhead": {"parse5": "8.1.1"},
+    "typedoc": {"minimatch": "11.0.22"}
+  },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "react": "18.3.1",
+    "@cubee-slide/cubee-ui": "2.0.0",
+    "@rspress/core": "2.2.0",
+    "@rspress/plugin-typedoc": "2.2.0",
+    "@types/node": "22.20.8",
     "@types/react": "18.3.12",
-    "react-dom": "18.3.1"
+    "lucide-react": "0.487.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-render-to-markdown": "18.3.2",
+    "typescript": "5.9.3"
   }
 }

@@ -8,6 +8,7 @@ export function CubeeProvider({sdk, children}: {sdk: ConsoleSdk; children?: Reac
   return createElement(Context.Provider, {value: sdk}, children);
 }
 
+/** 读取最近一层 CubeeProvider 的会话，缺少 Provider 时抛错。 */
 export function useConsoleSdk() {
   const sdk = useContext(Context);
   if (!sdk) throw new Error("请先挂载 CubeeProvider");
@@ -63,6 +64,7 @@ function useCommand<T>(id: string, action: (input: T) => Promise<CommandProgress
   return {...state, run};
 }
 
+/** value 是设备上报值，target 是本次写入目标。用 loading、result 和 error 展示执行结果。 */
 export function useProperty<T = unknown>(id: string) {
   const {device} = useConsoleSdk();
   useDevice();
@@ -71,12 +73,14 @@ export function useProperty<T = unknown>(id: string) {
   return {...state, value, reported: value !== undefined, readable: device.canRead(id), writable: device.canWrite(id), set: run};
 }
 
+/** 读取服务授权，调用 invoke 后从 result 或 error 获取本次结果。 */
 export function useService(id: string) {
   const {device} = useConsoleSdk();
   const {run, ...state} = useCommand<Record<string, unknown> | undefined>(id, input => device.invokeService(id, input));
   return {...state, allowed: device.canInvoke(id), invoke: (input?: Record<string, unknown>) => run(input)};
 }
 
+/** 订阅获准的设备事件，在标识或会话变化和卸载时取消旧订阅。 */
 export function useDeviceEvent<T = unknown>(id: string, listener: (event: T) => void) {
   const {device} = useConsoleSdk();
   useEffect(() => device.onEvent(id, e => listener(e as T)), [device, id, listener]);
@@ -150,6 +154,7 @@ export function useLiveMedia({enabled = true, options = {}}: MediaOptions = {}) 
   };
 }
 
+/** 按录像选择创建回放会话。将 containerRef 绑定到播放容器，seek 使用毫秒。 */
 export function usePlayback({enabled = true, selection}: {enabled?: boolean; selection: Record<string, unknown>}) {
   const sdk = useConsoleSdk();
   const {state, containerRef, operate} = useSession<PlaybackSession>(enabled, sdk.recordings.openPlayback, selection);

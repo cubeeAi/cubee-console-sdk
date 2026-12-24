@@ -1,5 +1,7 @@
 # Cubee 控制台 SDK 2
 
+[中文文档](https://cubeeai.github.io/cubee-console-sdk/) · [快速开始](https://cubeeai.github.io/cubee-console-sdk/guide/start) · [模拟台灯](https://cubeeai.github.io/cubee-console-sdk/examples/) · [API 参考](https://cubeeai.github.io/cubee-console-sdk/reference) · [Cubee UI](https://cubeeai.github.io/cubee-ui/)
+
 设备详情统一导出同步的 `mount(root, sdk)`，返回清理函数。产品 ZIP 使用 `format: 2` 与 `sdk: 2`。根入口无 React 依赖，模拟设备从独立测试入口创建。
 
 ```sh
@@ -75,3 +77,15 @@ export const pages = definePages({deviceInfo: info})
 `deviceInfo` 与 `settings` 复用现有设备信息、设置入口。其他页面用字母、数字、下划线或连字符命名，可从设置的 `productPage` 行进入，也可在获准 `system.navigate` 后调用 `sdk.system.navigate("product/effects")`。页面仅使用本次会话，`sdk.close()` 返回来源。版本页使用 `settings/info/version`，分享和删除确认使用 `sharing` 和 `settings/remove`，由宿主核验。
 
 `device.getInfo()` 提供当前身份、型号、在线状态等展示信息。版本摘要受 `versionInfo` 读权限约束。遥测用 `device.getProperties()` 获取，按产品声明与当前设备授权的交集裁剪。撤权、换绑和离开时同步释放页面资源。不要保留 SDK 实例跨设备使用。
+
+## 文档开发与发布
+
+使用 Node.js 22 和 npm。在仓库根目录执行 `npm ci`，然后运行 `npm run docs:dev`。开发指南在 `doc/`，首页与模拟器在 `site/`。API 参考由 Rspress 和 TypeDoc 从三个入口的声明与中文注释生成，请勿手改 `doc/api/`。修改 SDK 后重新启动文档开发服务。
+
+运行 `npm run docs:build` 验证类型、静态链接、搜索索引和 Markdown 产物，再用 `npm run docs:preview` 打开本地 `/cubee-console-sdk/`。AI 工具可读取 [llms.txt](https://cubeeai.github.io/cubee-console-sdk/llms.txt) 和 [llms-full.txt](https://cubeeai.github.io/cubee-console-sdk/llms-full.txt)。
+
+GitHub Settings → Pages 的 Source 选 GitHub Actions。PR 只验证。推送 `main` 或手动运行 `main` 工作流时，测试、文档构建和独立安装验证通过后，仅部署 `doc_build/` 到 GitHub Pages。此流程不会发布 npm 包。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 cubeeAi contributors

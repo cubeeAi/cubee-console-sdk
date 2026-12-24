@@ -5,8 +5,11 @@ export interface Permissions {
   services?: string[];
   events?: string[];
 }
+/** 宿主在挂载前检查必选能力，产品按可选能力的实时状态显示操作。 */
 export interface Capabilities { required: string[]; optional: string[] }
+/** 分别表示支持、授权和当前可用性。操作前以 available 为准。 */
 export interface Capability { supported: boolean; authorized: boolean; available: boolean; reason?: string }
+/** 当前设备的在线状态与属性上报，未上报的标识可以缺省。 */
 export interface Snapshot { online: boolean; telemetry: Record<string, unknown> }
 /** 设备身份来自当前会话。版本摘要仅在获准读取 versionInfo 时提供。 */
 export interface DeviceInfo {
@@ -21,14 +24,17 @@ export interface DeviceInfo {
   hasUpdate?: boolean;
   [key: string]: unknown;
 }
+/** 用 reqId 关联同一条命令。accepted 仅表示受理，unknown 时先核对实况，避免自动重发。 */
 export interface CommandProgress {
   reqId: string;
   status: "submitted" | "accepted" | "syncing" | "confirmed" | "unknown" | "failed";
   message?: string;
 }
+/** 暂停后可以恢复，撤权和离开则永久结束当前会话。 */
 export type Lifecycle = "pause" | "resume" | "revoked" | "leave";
 export type Unsubscribe = () => void;
 export type Listener<T> = (value: T) => void;
+/** 产品入口同步挂载到宿主提供的容器，返回释放订阅和页面资源的函数。 */
 export type Mount = (root: HTMLElement, sdk: ConsoleSdk) => Unsubscribe;
 /** 每个页面复用详情的同步挂载与清理契约。settings 和 deviceInfo 对应现有系统入口。 */
 export type ProductPages = Readonly<Record<string, Mount>>;
@@ -52,6 +58,7 @@ export type Operation = "writeProperty" | "invokeService";
 export interface MediaState { status: string; error?: string; [key: string]: unknown }
 type Options = Record<string, unknown>;
 
+/** 播放会话可重新绑定容器。退出时调用 close 释放当前引用与监听。 */
 export interface MediaSession {
   attach(element: HTMLElement | null): void;
   subscribe(listener: Listener<MediaState>): Unsubscribe;
@@ -63,14 +70,18 @@ export interface MediaSession {
   startRecording(): Promise<void>;
   stopRecording(): Promise<void>;
 }
+/** 直播会话的对讲和画质分别需要 media.talk 与 media.quality。 */
 export interface LiveSession extends MediaSession {
   setTalking(enabled: boolean): Promise<void>;
   setQuality(quality: string): Promise<void>;
 }
+/** 录像回放的位置使用毫秒。 */
 export interface PlaybackSession extends MediaSession {
   seek(ms: number): Promise<void>;
 }
+/** 使用 media.live 打开受控直播，收到实际首帧后再展示播放中。 */
 export interface Media { openLive(options?: Options): Promise<LiveSession> }
+/** 录像查询、回放、导出和删除分别校验能力与设备范围。 */
 export interface Recordings {
   list(query?: Options): Promise<unknown>;
   timeline(query: Options): Promise<unknown>;
@@ -90,19 +101,28 @@ export interface System {
   share(fileId: string): Promise<unknown>;
   request(operation: string, input?: unknown): Promise<unknown>;
 }
+/** 当前设备的本地快照、事件订阅和命令入口。每个会话同时最多执行一条写入或服务调用。 */
 export interface Device {
+  /** 读取设备信息，版本摘要需要 versionInfo 读权限。 */
   getInfo(): DeviceInfo;
+  /** 返回可读且已有上报的属性副本。 */
   getProperties(): Record<string, unknown>;
+  /** 未上报或无权读取时返回 undefined。泛型不会转换或校验运行时数据。 */
   getProperty<T = unknown>(identifier: string): T | undefined;
+  /** 快照更新时通知全部可读属性，首次渲染请主动读取。 */
   onPropertyChange(listener: Listener<Snapshot["telemetry"]>): Unsubscribe;
   onOnlineChange(listener: Listener<boolean>): Unsubscribe;
   canRead(id: string): boolean;
   canWrite(id: string): boolean;
   canInvoke(id: string): boolean;
+  /** 提交目标值。请区分 Promise 拒绝与返回 failed 或 unknown 的命令结果。 */
   setProperty(id: string, value: unknown): Promise<CommandProgress>;
+  /** 调用已授权的物模型服务，和属性写入共用当前会话的执行名额。 */
   invokeService(id: string, input?: Options): Promise<CommandProgress>;
+  /** 只订阅获准的事件标识，越权注册会同步抛出 FORBIDDEN。 */
   onEvent(id: string, listener: Listener<unknown>): Unsubscribe;
 }
+/** 宿主在挂载时提供的设备会话。账号、设备或授权变化后不能复用旧实例。 */
 export interface ConsoleSdk {
   readonly version: 2;
   readonly device: Device;
@@ -114,9 +134,13 @@ export interface ConsoleSdk {
   readonly recordings: Recordings;
   readonly system: System;
   onLifecycle(listener: Listener<Lifecycle>): Unsubscribe;
+  /** 监听当前会话新产生的命令进度，按 reqId 区分不同操作。 */
   onCommand(listener: Listener<CommandProgress>): Unsubscribe;
+  /** 查询当前会话最近 32 条命令中的最新进度。 */
   getCommand(reqId: string): CommandProgress | undefined;
+  /** 按注册逆序处理返回请求。返回 true 表示已消费本次返回。 */
   onBack(handler: () => boolean): Unsubscribe;
+  /** 请求宿主关闭当前页面，页面资源仍由挂载时返回的清理函数释放。 */
   close(): void;
 }
 
@@ -137,6 +161,7 @@ export interface Host {
   reportError(): void;
 }
 
+/** SDK 拒绝操作时抛出的异常，按 code 处理权限、离线、忙碌和会话失效等情况。 */
 export class ConsoleError extends Error {
   constructor(public readonly code: "CLOSED" | "PAUSED" | "FORBIDDEN" | "OFFLINE" | "BUSY" | "UNSUPPORTED" | "UNAVAILABLE" | "CANCELLED" | "UPGRADE", message: string) {
     super(message);

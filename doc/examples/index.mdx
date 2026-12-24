@@ -1,0 +1,33 @@
+# 模拟台灯
+
+import Simulator from "../../site/Simulator";
+
+先切换电源或拖动亮度滑块，再查看命令进度。切换场景或点击“重置”会新建会话，将台灯恢复为开启、亮度 65%。所有操作都在本机内存中执行。
+
+<Simulator />
+
+## 试试不同场景
+
+| 场景 | 操作与预期 |
+| --- | --- |
+| 正常在线 | 拖动亮度，松手后提交一次。确认后显示新上报值。 |
+| 设备离线、只读权限 | 保留已有读数，禁用写入。 |
+| 尚未上报 | 不猜测开关和亮度，不发送写入。 |
+| 设备拒绝 | 操作返回 `failed`，原读数保持不变。 |
+| 确认超时 | 受理后返回 `unknown`，不会自动重发。 |
+| 回执先到 | 在 `syncing` 阶段等待属性上报。 |
+| 上报先到 | 先显示新上报，再收到 `confirmed`，跳过 `syncing`。 |
+
+## 最小示例
+
+安装 SDK 后，用 Node.js 运行以下脚本。脚本从 [测试入口](/api/modules/testing) 创建模拟设备，无需浏览器。
+
+```js file="../../examples/preview.mjs"
+```
+
+## 台灯源码
+
+下面是本页使用的 React 组件。控件来自 [Cubee UI](https://cubeeai.github.io/cubee-ui/)，明暗主题通过 Rspress 的 `useDark` 读取。复制到自己的工程时，可改用应用主题并引入 `@cubee-slide/cubee-ui/styles.css`。只接入产品页面时，参考[最小 React 入口](/guide/react)。
+
+```tsx file="../../site/Simulator.tsx"
+```
