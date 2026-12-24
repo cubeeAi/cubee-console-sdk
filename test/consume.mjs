@@ -21,7 +21,7 @@ try{
   assert.equal(installed.packages["node_modules/"+pkg.name].version,pkg.version);
   const flow=run("node_modules/"+pkg.name+"/examples/preview.mjs");
   assert.match(flow,/submitted\s+accepted\s+syncing\s+confirmed\s+power = true/);
-  install("react@18.3.1","react-dom@18.3.1","@types/react@18.3.12","@types/react-dom@18.3.1","typescript@5.9.3","jsdom@26.1.0");
+  install("react@18.3.1","react-dom@18.3.1","@types/react@18.3.12","@types/react-dom@18.3.1","typescript@5.9.3","jsdom@27.4.0");
   await writeFile(join(root,"detail.tsx"),`
     import {createRoot} from "react-dom/client";
     import {flushSync} from "react-dom";
