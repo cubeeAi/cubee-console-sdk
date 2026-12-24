@@ -33,9 +33,9 @@ body { min-width:0; }
 @media(min-width:769px) {
   html:root { --rp-sidebar-width:clamp(248px,20vw,288px); }
 }
-@media(min-width:769px) and (max-width:980px) {
-  .rp-nav .rp-nav__right { gap:12px; }
-  .rp-nav .rp-nav-menu { --rp-nav-menu-item-gap:16px; }
+@media(min-width:769px) and (max-width:1060px) {
+  .rp-nav .rp-nav__right { gap:8px; }
+  .rp-nav .rp-nav-menu { --rp-nav-menu-item-gap:12px; }
   .rp-nav .rp-search-button { display:none; }
   .rp-nav .rp-search-button--mobile { display:flex; }
 }

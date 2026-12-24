@@ -43,6 +43,7 @@ export default defineConfig({
       demo,
       {...reference, activeMatch: "^/(reference|api/)"},
       {text: "Cubee UI", link: "https://cubeeai.github.io/cubee-ui/"},
+      {text: "产品工具", link: "https://cubeeai.github.io/cubee-product-tools/"},
       {text: "开发者平台", link: "https://develop.cubee.chat/docs"},
     ],
     socialLinks: [{icon: "github", mode: "link", content: "https://github.com/cubeeAi/cubee-console-sdk"}],
