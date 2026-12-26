@@ -25,3 +25,22 @@ test("信息页沿用会话身份和授权，离线可以导航，撤权后停�
   host.dispose("revoked");
   assert.throws(()=>host.sdk.device.getInfo(),{code:"CLOSED"});
 });
+
+test("设备封面只随直播授权成对提供，更新或撤回后不保留旧图", () => {
+  const deviceInfo = {thumbnailRef:"v1", thumbnailUrl:"https://example.invalid/1"};
+  for (const live of [false, true]) {
+    const host = createMockHost({deviceInfo, permissions:{read:[],write:[]},
+      capabilities:{required:[],optional:[live ? "media.live" : "recordings.playback"]}});
+    const info = host.sdk.device.getInfo();
+    assert.equal(info.thumbnailRef, live ? "v1" : undefined);
+    assert.equal(info.thumbnailUrl, live ? deviceInfo.thumbnailUrl : undefined);
+    if (live) {
+      deviceInfo.thumbnailRef = "v2";
+      deviceInfo.thumbnailUrl = "https://example.invalid/2";
+      assert.equal(host.sdk.device.getInfo().thumbnailRef, "v2");
+      delete deviceInfo.thumbnailUrl;
+      assert.equal(host.sdk.device.getInfo().thumbnailRef, undefined);
+    }
+    host.dispose();
+  }
+});

@@ -76,7 +76,7 @@ export const pages = definePages({deviceInfo: info})
 
 `deviceInfo` 与 `settings` 复用现有设备信息、设置入口。其他页面用字母、数字、下划线或连字符命名，可从设置的 `productPage` 行进入，也可在获准 `system.navigate` 后调用 `sdk.system.navigate("product/effects")`。页面仅使用本次会话，`sdk.close()` 返回来源。版本页使用 `settings/info/version`，分享和删除确认使用 `sharing` 和 `settings/remove`，由宿主核验。
 
-`device.getInfo()` 提供当前身份、型号、在线状态等展示信息。版本摘要受 `versionInfo` 读权限约束。遥测用 `device.getProperties()` 获取，按产品声明与当前设备授权的交集裁剪。撤权、换绑和离开时同步释放页面资源。不要保留 SDK 实例跨设备使用。
+`device.getInfo()` 提供当前身份、型号、在线状态等展示信息。版本摘要受 `versionInfo` 读权限约束。宿主仅向有 `media.live` 授权的产品提供可选的设备封面版本 `thumbnailRef` 和临时链接 `thumbnailUrl`，两者配对使用，撤权后清除旧图。遥测用 `device.getProperties()` 获取，按产品声明与当前设备授权的交集裁剪。撤权、换绑和离开时同步释放页面资源。不要保留 SDK 实例跨设备使用。
 
 ## 文档开发与发布
 

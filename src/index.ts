@@ -119,6 +119,10 @@ export interface DeviceInfo {
   productKey?: string;
   /** 宿主提供的产品图标，缺失时使用默认图标。 */
   productIcon?: string | null;
+  /** 当前设备最新授权封面的版本标识，仅与同次 getInfo 返回的地址配对使用。 */
+  thumbnailRef?: string | null;
+  /** 直播授权范围内的临时封面地址。缺失或撤权时清除旧图，不作为历史片段封面。 */
+  thumbnailUrl?: string | null;
   /** 宿主提供的最近在线时间。设备从未上线时可能没有这个值。 */
   lastSeen?: string | null;
   /** 面向用户的版本摘要。需要 `versionInfo` 读权限。 */
@@ -1420,6 +1424,11 @@ export function createConsoleHost(host: Host, declared: Permissions, requested: 
         check();
         const info = structuredClone(host.deviceInfo ?? {});
         if (!read.has("versionInfo")) delete info.versionSummary;
+        // 仅有回放授权的产品不得通过设备信息读取直播封面。
+        if (!capability("media.live").authorized || !info.thumbnailRef || !info.thumbnailUrl) {
+          delete info.thumbnailRef;
+          delete info.thumbnailUrl;
+        }
         return {...info, deviceId: host.deviceId, name: host.name, online: current.online};
       },
       getProperties: properties,
