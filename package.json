@@ -1,6 +1,6 @@
 {
   "name": "@cubee-slide/cubee-console-sdk",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Cubee 产品控制台模块及受限宿主接口",
   "type": "module",
   "license": "MIT",
