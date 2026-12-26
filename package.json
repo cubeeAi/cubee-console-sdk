@@ -1,6 +1,6 @@
 {
   "name": "@cubee-slide/cubee-console-sdk",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Cubee 产品控制台模块及受限宿主接口",
   "type": "module",
   "license": "MIT",
@@ -56,8 +56,12 @@
     }
   },
   "overrides": {
-    "unhead": {"parse5": "8.1.1"},
-    "typedoc": {"minimatch": "11.0.22"}
+    "unhead": {
+      "parse5": "8.1.1"
+    },
+    "typedoc": {
+      "minimatch": "11.0.22"
+    }
   },
   "devDependencies": {
     "@cubee-slide/cubee-ui": "2.0.0",

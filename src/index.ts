@@ -316,6 +316,8 @@ export type Operation = "writeProperty" | "invokeService";
  * ```
  */
 export interface MediaState {
+  /** 当前直播视频的接收速率（bit/s）。仅有效视频轨有采样时提供，切轨和暂停后清除。 */
+  videoBitrate?: number;
   /** 播放器所处的阶段，例如 `playing` 或 `paused`。React Hook 建立连接时使用 `connecting`。 */
   status: string;
   /** 本次播放或操作的错误说明。缺省时没有错误文案。 */
